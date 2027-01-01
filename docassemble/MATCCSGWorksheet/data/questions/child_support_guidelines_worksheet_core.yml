@@ -594,6 +594,13 @@ code: |
       else:
         break
     return amount
+  # Minimum for lines 6e and 7b, "an amount from the shaded area of the
+  # Guidelines Chart". The shaded area ends at $391; above that, use its lowest
+  # amount ($15).
+  def lookup_shaded_area_minimum(income):
+    if income > 391:
+      return table_a_schedule[0][1]
+    return lookup_table_a(income)
 ---
 # ---------------------------------------------------------------------------
 # TABLE B: Adjustment for number of children (multiplier applied to the
@@ -760,7 +767,7 @@ code: |
     if not pct_is_low:
       return party.adjusted_support_amount
     candidate = min(party.adjusted_support_amount, (party.support_percentage + 0.10) * other_party.available_income_amount)
-    floor_amount = lookup_table_a(other_party.available_income_amount)
+    floor_amount = lookup_shaded_area_minimum(other_party.available_income_amount)
     return max(candidate, floor_amount)
   users[0].final_adjusted_support_amount = section_6e(users[0], users[1])
   users[1].final_adjusted_support_amount = section_6e(users[1], users[0])
@@ -810,8 +817,8 @@ code: |
   if not pct_is_low_7:
     adjusted_payor_support_amount = payor_adjusted_support_amount
   else:
-    candidate_7b = min(payor.final_adjusted_support_amount, payor_adjusted_support_amount, (support_percentage_of_recipient_income + 0.10) * payor.available_income_amount)
-    floor_7b = lookup_table_a(payor.available_income_amount)
+    candidate_7b = min(recipient.final_adjusted_support_amount, payor_adjusted_support_amount, (support_percentage_of_recipient_income + 0.10) * payor.available_income_amount)
+    floor_7b = lookup_shaded_area_minimum(payor.available_income_amount)
     adjusted_payor_support_amount = max(candidate_7b, floor_7b)
   # 7c. Credit for Social Security dependency benefits paid directly to the Recipient
   social_security_credit_amount = recipient.social_security_dependency_benefit_amount if recipient.total_dependency_benefit_amount > 0 else 0
