@@ -814,7 +814,8 @@ code: |
     floor_7b = lookup_table_a(payor.available_income_amount)
     adjusted_payor_support_amount = max(candidate_7b, floor_7b)
   # 7c. Credit for Social Security dependency benefits paid directly to the Recipient
-  social_security_credit_amount = recipient.social_security_dependency_benefit_amount if recipient.total_dependency_benefit_amount > 0 else 0
+  # due to the Payor's retirement or disability (2c is only filled in for the retired or disabled parent)
+  social_security_credit_amount = recipient.social_security_dependency_benefit_amount if payor.total_dependency_benefit_amount > 0 else 0
   # 7d. Payor's final support obligation
   if adjusted_payor_support_amount > social_security_credit_amount:
     payor_final_support_obligation_amount = adjusted_payor_support_amount - social_security_credit_amount
